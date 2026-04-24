@@ -1,0 +1,80 @@
+# openspec/config.yaml
+schema: spec-driven
+
+context: |
+  Tech stack: Python 3.11+, instagrapi, pandas, plotly/matplotlib, rich
+  Architecture: Script-based pipeline — collect → analyze → visualize
+  Testing: pytest (recommended, not yet installed)
+  Style: ruff (linter + formatter, recommended), mypy (type checker, recommended)
+  Package manager: poetry (recommended — no pyproject.toml found)
+  Purpose: Academic/learning — Instagram hashtag engagement analysis
+  Scale: Small-medium, punctual (not continuous), public data only
+
+strict_tdd: false
+
+rules:
+  proposal:
+    - Include rollback plan for risky changes
+    - Identify affected modules/packages
+  specs:
+    - Use Given/When/Then format for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+  design:
+    - Include sequence diagrams for complex flows
+    - Document architecture decisions with rationale
+  tasks:
+    - Group tasks by phase (infrastructure, implementation, testing)
+    - Use hierarchical numbering (1.1, 1.2, etc.)
+    - Keep tasks small enough to complete in one session
+  apply:
+    - Follow existing code patterns and conventions
+    - Load relevant coding skills for the project stack
+  verify:
+    - Run tests if test infrastructure exists
+    - Compare implementation against every spec scenario
+  archive:
+    - Warn before merging destructive deltas (large removals)
+
+testing:
+  strict_tdd: false
+  note: "No test runner detected — project is empty. pytest recommended."
+  detected: "2026-04-19"
+
+  runner:
+    framework: pytest
+    command: "pytest"
+    status: NOT_INSTALLED
+
+  layers:
+    unit:
+      available: false
+      tool: pytest
+      note: recommended
+    integration:
+      available: false
+      tool: "pytest + httpx"
+      note: recommended
+    e2e:
+      available: false
+      tool: null
+      note: not applicable for this project type
+
+  coverage:
+    available: false
+    command: "pytest --cov"
+    tool: pytest-cov
+    note: recommended
+
+  quality_tools:
+    linter:
+      available: false
+      command: "ruff check ."
+      note: recommended
+    formatter:
+      available: false
+      command: "ruff format ."
+      note: recommended
+    type_checker:
+      available: false
+      command: "mypy ."
+      note: recommended
