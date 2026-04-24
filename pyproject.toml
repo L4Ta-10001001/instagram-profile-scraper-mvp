@@ -1,0 +1,47 @@
+[tool.poetry]
+name = "web-scrapper"
+version = "0.1.0"
+description = "Instagram Hashtag Engagement Analyzer"
+authors = []
+readme = "README.md"
+packages = [{include = "web_scrapper"}]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+instagrapi = "*"
+pandas = "*"
+plotly = "*"
+typer = {version = "*", extras = ["all"]}
+python-dotenv = "*"
+pydantic = "*"
+pydantic-settings = "*"
+rich = "*"
+pyyaml = "*"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "*"
+pytest-cov = "*"
+ruff = "*"
+mypy = "*"
+
+[tool.poetry.scripts]
+web-scrapper = "web_scrapper.cli:app"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
