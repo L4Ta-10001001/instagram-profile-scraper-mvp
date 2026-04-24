@@ -89,7 +89,7 @@ poetry run python -m web_scrapper scrape --hashtag python --amount 100
 # Guarda: data/raw/python_20240115_143022.jsonl
 ```
 
-### MVP para entrega docente (perfil público)
+### MVP para entrega (perfil público)
 
 Si tu requisito mínimo es "5 posts + likes + 5 primeros comentarios", usá:
 
