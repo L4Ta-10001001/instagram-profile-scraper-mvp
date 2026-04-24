@@ -1,0 +1,39 @@
+# Secrets & session
+.env
+.session.json
+
+# Data directories (raw/processed/charts are gitignored, but .gitkeep tracks structure)
+data/raw/*
+data/processed/*
+data/charts/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/charts/.gitkeep
+
+# Generated output
+*.jsonl
+*.html
+deliverables/
+.coverage
+!tests/fixtures/sample_posts.jsonl
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments & build artifacts
+.venv/
+dist/
+*.egg-info/
+build/
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
