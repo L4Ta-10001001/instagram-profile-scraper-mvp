@@ -1,0 +1,12 @@
+# Instagram Hashtag Engagement Analyzer — Runtime Config
+scraper:
+  max_posts: 200
+  delay_min: 1.5
+  delay_max: 4.0
+  session_file: .session.json
+
+output:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  charts_dir: data/charts
+  report_path: data/report.html
