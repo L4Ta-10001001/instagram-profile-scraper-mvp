@@ -179,6 +179,107 @@ def deliver_mvp(
         raise typer.Exit(code=1) from e
 
 
+@app.command("analyze-llm")
+def analyze_llm(
+    input_csv: Path = typer.Option(..., "--input", "-i", help="Path to clean CSV produced by export-mvp-clean/deliver-mvp"),
+    profile: str = typer.Option(..., "--profile", "-p", help="Instagram profile analyzed (without @)"),
+    output_md: Optional[Path] = typer.Option(None, "--output", "-o", help="Output markdown report path"),
+    provider: str = typer.Option("auto", "--provider", help="LLM provider: auto|deepseek|openai|gemini"),
+    model: str = typer.Option("", "--model", help="Model name (provider-specific)"),
+) -> None:
+    """Analyze scraped comments using Gemini LLM (with local fallback)."""
+    from web_scrapper.analysis.llm_analysis import analyze_comments_with_llm
+
+    if not input_csv.exists():
+        console.print(f"[red]Error:[/red] Input CSV not found: {input_csv}")
+        raise typer.Exit(code=1)
+
+    if output_md is None:
+        output_md = input_csv.with_name(input_csv.stem + "_llm_report.md")
+
+    try:
+        result = analyze_comments_with_llm(
+            input_csv=input_csv,
+            output_md=output_md,
+            profile=profile,
+            llm_provider=provider,
+            llm_model=model,
+        )
+        console.print(f"[green]✓ LLM report ready:[/green] {result}")
+    except Exception as e:
+        console.print(f"[red]Error in analyze-llm:[/red] {e}")
+        raise typer.Exit(code=1) from e
+
+
+@app.command("deliver-mvp-llm")
+def deliver_mvp_llm(
+    username: str = typer.Option(..., "--username", "-u", help="Public profile username (without @)"),
+    amount: int = typer.Option(10, "--amount", "-n", help="Number of posts to fetch (default: 10)"),
+    comments: int = typer.Option(10, "--comments", "-c", help="Last N comments per post (default: 10)"),
+    max_len: int = typer.Option(180, "--max-len", help="Max length for caption/comments in clean CSV"),
+    ascii_only: bool = typer.Option(False, "--ascii-only", help="Remove emojis/special symbols for plain ASCII output"),
+    output_dir: Path = typer.Option(Path("deliverables"), "--output-dir", "-o", help="Directory to store JSON + clean CSV + LLM report"),
+    provider: str = typer.Option("auto", "--provider", help="LLM provider: auto|deepseek|openai|gemini"),
+    model: str = typer.Option("", "--model", help="Model name (provider-specific)"),
+) -> None:
+    """One-shot flow: scrape-profile + clean CSV + Gemini analysis report."""
+    cfg = get_config()
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    if not cfg.ig_sessionid and (not cfg.ig_username or not cfg.ig_password):
+        console.print(
+            "[red]Error:[/red] Missing auth config. Set either "
+            "IG_SESSIONID or IG_USERNAME+IG_PASSWORD in .env"
+        )
+        raise typer.Exit(code=1)
+
+    from web_scrapper.analysis.llm_analysis import analyze_comments_with_llm
+    from web_scrapper.analysis.mvp_export import profile_json_to_csv_clean
+    from web_scrapper.scraper.client import build_client
+    from web_scrapper.scraper.profile import scrape_profile_recent_posts
+
+    console.rule("[bold]MVP + LLM Deliverable[/bold]")
+    try:
+        client = build_client(
+            cfg.ig_username,
+            cfg.ig_password,
+            sessionid=cfg.ig_sessionid,
+            session_file=cfg.session_file,
+        )
+
+        json_path = scrape_profile_recent_posts(
+            client=client,
+            username=username,
+            amount=amount,
+            comments_per_post=comments,
+            output_dir=output_dir,
+        )
+        console.print(f"[green]✓ JSON:[/green] {json_path}")
+
+        clean_csv_path = json_path.with_name(json_path.stem + "_clean.csv")
+        clean_csv_path = profile_json_to_csv_clean(
+            input_json=json_path,
+            output_csv=clean_csv_path,
+            caption_max_len=max_len,
+            ascii_only=ascii_only,
+        )
+        console.print(f"[green]✓ CLEAN CSV:[/green] {clean_csv_path}")
+
+        llm_report_path = clean_csv_path.with_name(clean_csv_path.stem + "_llm_report.md")
+        llm_report_path = analyze_comments_with_llm(
+            input_csv=clean_csv_path,
+            output_md=llm_report_path,
+            profile=username,
+            llm_provider=provider,
+            llm_model=model,
+        )
+        console.print(f"[green]✓ LLM REPORT:[/green] {llm_report_path}")
+        console.print("[bold green]✅ Deliverable + LLM analysis ready[/bold green]")
+    except Exception as e:
+        console.print(f"[red]Error in deliver-mvp-llm:[/red] {e}")
+        raise typer.Exit(code=1) from e
+
+
 @app.command()
 def scrape(
     hashtag: str = typer.Option(..., "--hashtag", "-h", help="Hashtag to scrape (without #)"),
