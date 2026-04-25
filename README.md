@@ -139,6 +139,52 @@ Salida:
 - `deliverables/profile_<username>_<timestamp>.json`
 - `deliverables/profile_<username>_<timestamp>_clean.csv`
 
+### Análisis de comentarios con LLM (Gemini)
+
+Configurar en `.env`:
+
+```bash
+GEMINI_API_KEY=<TU_API_KEY_GEMINI>
+OPENAI_API_KEY=<TU_API_KEY_OPENAI>
+```
+
+Selección de proveedor:
+- Si `--provider auto` (default): usa OpenAI si hay `OPENAI_API_KEY`; si no, usa Gemini.
+- También podés forzar `--provider openai` o `--provider gemini`.
+
+Ejecutar análisis:
+
+```bash
+poetry run python -m web_scrapper analyze-llm \
+  --input deliverables/profile_instagram_YYYYMMDD_HHMMSS_clean.csv \
+  --profile instagram \
+  --provider auto
+```
+
+Salida:
+- `deliverables/profile_instagram_YYYYMMDD_HHMMSS_clean_llm_report.md`
+
+Si Gemini falla o no hay `GEMINI_API_KEY`, se genera automáticamente un reporte local de fallback.
+
+### One-shot completo: scraping (10x10) + CSV limpio + análisis LLM
+
+```bash
+poetry run python -m web_scrapper deliver-mvp-llm \
+  --username elmune \
+  --amount 10 \
+  --comments 10 \
+  --max-len 180 \
+  --provider auto \
+  --output-dir deliverables
+```
+
+Salida final:
+- `deliverables/profile_<username>_<timestamp>.json`
+- `deliverables/profile_<username>_<timestamp>_clean.csv`
+- `deliverables/profile_<username>_<timestamp>_clean_llm_report.md`
+
+> Si Gemini no responde o no hay API key, el reporte `.md` igual se genera usando fallback local.
+
 ### Analizar datos scrapeados
 
 ```bash

@@ -11,7 +11,7 @@ from typing import Any
 def _format_first_comments(comments: list[dict[str, Any]]) -> str:
     """Flatten first comments into one human-readable string."""
     parts: list[str] = []
-    for c in comments[:5]:
+    for c in comments:
         user = c.get("username") or "unknown"
         text = (c.get("text") or "").replace("\n", " ").strip()
         parts.append(f"{user}: {text}")
@@ -29,7 +29,7 @@ def profile_json_to_csv(input_json: Path, output_csv: Path) -> Path:
     - like_count
     - comment_count
     - caption_text
-    - first_5_comments
+    - comments_sample
     """
     if not input_json.exists():
         raise FileNotFoundError(f"Input JSON not found: {input_json}")
@@ -47,6 +47,7 @@ def profile_json_to_csv(input_json: Path, output_csv: Path) -> Path:
         "like_count",
         "comment_count",
         "caption_text",
+        "comments_sample",
         "first_5_comments",
     ]
 
@@ -55,6 +56,7 @@ def profile_json_to_csv(input_json: Path, output_csv: Path) -> Path:
         writer.writeheader()
 
         for row in rows:
+            comments_sample = _format_first_comments(row.get("first_comments", []))
             writer.writerow(
                 {
                     "post_owner": row.get("post_owner", ""),
@@ -64,7 +66,8 @@ def profile_json_to_csv(input_json: Path, output_csv: Path) -> Path:
                     "like_count": row.get("like_count", 0),
                     "comment_count": row.get("comment_count", 0),
                     "caption_text": row.get("caption_text", ""),
-                    "first_5_comments": _format_first_comments(row.get("first_comments", [])),
+                    "comments_sample": comments_sample,
+                    "first_5_comments": comments_sample,
                 }
             )
 
@@ -113,6 +116,7 @@ def profile_json_to_csv_clean(
         "like_count",
         "comment_count",
         "caption_text_clean",
+        "comments_sample_clean",
         "first_5_comments_clean",
     ]
 
@@ -139,6 +143,7 @@ def profile_json_to_csv_clean(
                     "like_count": row.get("like_count", 0),
                     "comment_count": row.get("comment_count", 0),
                     "caption_text_clean": caption,
+                    "comments_sample_clean": comments_clean,
                     "first_5_comments_clean": comments_clean,
                 }
             )
